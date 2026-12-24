@@ -1,7 +1,8 @@
-// SKYFALL VALE — main loop: flight physics with banking and boost, wyvern
-// combat with light bolts, particles, the quest chain, day-cycle dusk,
-// screenshot staging (?shot=cover|quest|whale|city) and the render pipeline
-// (sky → voxel terrain → billboards far-to-near → hero → HUD).
+// SKYFALL VALE — main loop: flight physics with banking, storm boost and
+// barrel roll, wyvern combat with light bolts, particles, the quest chain,
+// day-cycle dusk, screenshot staging (?shot=cover|quest|whale|city) and the
+// render pipeline (sky → voxel terrain → billboards far-to-near →
+// foreground depth framing → hero with boost trail → HUD).
 
 import { MAP, PLACES, ISLES, buildWorld, groundAt, scatterProps, mulberry, SEED } from './world.js';
 import { drawSky, drawTerrain, makeTerrainBuffer, project } from './render.js';
@@ -21,7 +22,7 @@ function resize() {
   W = Math.floor(window.innerWidth * dpr);
   H = Math.floor(window.innerHeight * dpr);
   canvas.width = W; canvas.height = H;
-  terrainBuf = makeTerrainBuffer(Math.min(900, Math.ceil(W * 0.66)), Math.min(506, Math.ceil(H * 0.66)));
+  terrainBuf = makeTerrainBuffer(Math.min(1080, Math.ceil(W * 0.84)), Math.min(608, Math.ceil(H * 0.84)));
 }
 window.addEventListener('resize', resize);
 resize();
@@ -45,7 +46,7 @@ while (stars.length < 30) {
 const st = {
   x: 104, y: 372, h: 74, angle: -0.62, pitch: 0, bank: 0,
   speed: 27, hp: 100, hpMax: 100, stamina: 100, xp: 0, xpNext: 100, level: 1,
-  shards: 0, stars: 0, hurt: 0, flap: 0, boost: false,
+  shards: 0, stars: 0, hurt: 0, flap: 0, boost: false, roll: 0, rollCd: 0,
   started: false, paused: false, showMap: false, showHelp: false,
   prompt: null, toast: null, banner: null, marker: null, quest: null,
   placeName: 'Emberfall Village', talkIdx: 0, startTime: 0, finishedAt: 0,
@@ -112,6 +113,12 @@ window.addEventListener('keydown', (e) => {
   if (k === 'escape') { st.showMap = false; st.showHelp = false; }
   if (k === 'e') interact();
   if (k === 'f') fireBolt();
+  if (k === 'r' && st.rollCd <= 0 && st.started) {
+    // barrel roll: brief invulnerability, a corkscrew of storm light
+    st.roll = 1; st.rollCd = 2.4; hurtCd = Math.max(hurtCd, 0.85);
+    burst(st.x, st.y, st.h, 26, '#8fe8ff', 15, 0.9, 3.4);
+    audio.zap();
+  }
   keys.add(k);
 });
 window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
@@ -156,16 +163,21 @@ const shot = new URLSearchParams(location.search).get('shot');
 if (shot) {
   st.started = true; st.startTime = 0;
   if (shot === 'cover') {
-    // diving toward the river bend: isles left, whale high, city ahead,
-    // a dawn ring on the flight path, wyvern closing from the right
-    st.x = 210; st.y = 270; st.h = 88; st.angle = -0.65; st.pitch = -0.03; st.bank = 0.55;
+    // Peak action, composed for the first glance: the ranger dives through
+    // a dawn ring toward Aurelith, the sky whale crosses whole and high,
+    // an ember wyvern closes big from the right, title poster overhead.
+    st.x = 210; st.y = 270; st.h = 104; st.angle = -0.65; st.pitch = -0.03; st.bank = 0.85; st.flap = 1.2;
     st.boost = true; st.shards = 2; st.stars = 4; st.level = 3; st.xp = 46;
     quest.rings[0].done = true; quest.rings[1].done = true;
-    quest.rings[2] = { x: 252, y: 240, h: 90, done: false };
+    quest.rings[2] = { x: 252, y: 240, h: 106, done: false };
     quest.rings[3] = { x: 288, y: 214, h: 96, done: false };
     quest.rings[4] = { x: 324, y: 190, h: 102, done: false };
-    whalePhase = 5.0;
-    wyverns[0] = { x: 272, y: 261, h: 94, hp: 3, flash: 0, phase: 1, alive: true, biteCd: 0 };
+    whalePhase = 4.92;
+    wyverns[0] = { x: 258, y: 252, h: 112, hp: 3, flash: 0, phase: 1, alive: true, biteCd: 0 };
+    wyverns[1].alive = false; wyverns[2].alive = false;
+    bolts.push({ x: 238, y: 258, h: 108, vx: 90, vy: -62, vh: 0, life: 0.8 });
+    burst(252, 248, 111, 30, '#ffb84d', 18, 1.2, 3.8);
+    banner('✦ AN OPEN-WORLD GLIDER ADVENTURE ✦', 'SKYFALL VALE', 999);
     dayT = 0.1;
   } else if (shot === 'quest') {
     quest.stage = 2; quest.wyvernsDown = 1; st.shards = 8; st.stars = 9; st.level = 5;
@@ -186,6 +198,7 @@ if (shot) {
   } else if (shot === 'city') {
     quest.stage = 4; st.shards = 9; st.stars = 21; st.level = 7;
     quest.gateOpen = true;
+    for (const w of wyverns) w.alive = false;
     st.x = 296; st.y = 198; st.h = 96; st.angle = -0.68; st.bank = 0.3; st.boost = true; st.pitch = -0.02;
     banner('QUEST COMPLETE', 'Gate of Dawn Open');
     dayT = 0.22;
@@ -199,6 +212,8 @@ function update(dt) {
   if (!st.paused && st.started) dayT = Math.min(0.85, dayT + dt * 0.0016);
   boltCd = Math.max(0, boltCd - dt);
   hurtCd = Math.max(0, hurtCd - dt);
+  st.rollCd = Math.max(0, st.rollCd - dt);
+  st.roll = Math.max(0, st.roll - dt * 1.5);
   st.hurt = Math.max(0, st.hurt - dt * 1.4);
 
   const turnIn = (keys.has('a') || keys.has('arrowleft') ? -1 : 0)
@@ -381,6 +396,14 @@ function update(dt) {
     if (d < nd) { nd = d; nearest = p; }
   }
   st.placeName = nd < 64 ? nearest.name : 'Skyfall Vale';
+  // boss bar tracks the nearest living wyvern in striking range
+  let bossW = null, bossD = 115;
+  for (const w of wyverns) {
+    if (!w.alive) continue;
+    const d = Math.hypot(w.x - st.x, w.y - st.y);
+    if (d < bossD) { bossD = d; bossW = w; }
+  }
+  st.boss = bossW ? { name: 'EMBER WYVERN', frac: Math.max(0, bossW.hp / 3) } : null;
   const view = questView(quest);
   st.quest = view;
   st.marker = view.marker;
@@ -424,15 +447,15 @@ function draw() {
   add(byId.eldertree.x, byId.eldertree.y, groundAt(world, byId.eldertree.x, byId.eldertree.y),
     (p) => S.drawElderTree(ctx, p.x, p.y, p.scale * 0.15, now));
   add(byId.crystal.x, byId.crystal.y, groundAt(world, byId.crystal.x, byId.crystal.y),
-    (p) => S.drawCrystalCity(ctx, p.x, p.y, p.scale * 0.237, now, quest.gateOpen));
+    (p) => S.drawCrystalCity(ctx, p.x, p.y, p.scale * 0.31, now, quest.gateOpen));
   add(byId.gate.x, byId.gate.y, groundAt(world, byId.gate.x, byId.gate.y),
-    (p) => S.drawGate(ctx, p.x, p.y, p.scale * 0.242, now, quest.gateOpen));
+    (p) => S.drawGate(ctx, p.x, p.y, p.scale * 0.30, now, quest.gateOpen));
   if (quest.stage === 0) {
-    for (const r of quest.rings) if (!r.done) add(r.x, r.y, r.h, (p) => S.drawRing(ctx, p.x, p.y, p.scale * 0.105, now, false));
+    for (const r of quest.rings) if (!r.done) add(r.x, r.y, r.h, (p) => S.drawRing(ctx, p.x, p.y, p.scale * 0.13, now, false));
   }
   if (quest.stage >= 1) {
     for (const s of quest.shards) {
-      if (!s.got) add(s.x, s.y, s.h, (p) => S.drawShard(ctx, p.x, p.y, p.scale * 0.093, now));
+      if (!s.got) add(s.x, s.y, s.h, (p) => S.drawShard(ctx, p.x, p.y, p.scale * 0.115, now));
     }
   }
   for (const s of stars) {
@@ -441,9 +464,9 @@ function draw() {
     }
   }
   const wp = whalePos();
-  add(wp.x, wp.y, wp.h, (p) => S.drawSkyWhale(ctx, p.x, p.y, p.scale * 0.15, now, wp.dir, quest.stage === 3));
+  add(wp.x, wp.y, wp.h, (p) => S.drawSkyWhale(ctx, p.x, p.y, p.scale * 0.21, now, wp.dir, quest.stage === 3));
   for (const w of wyverns) {
-    if (w.alive) add(w.x, w.y, w.h, (p) => S.drawWyvern(ctx, p.x, p.y, p.scale * 0.065, now + w.phase, w.flash, w.hp / 3));
+    if (w.alive) add(w.x, w.y, w.h, (p) => S.drawWyvern(ctx, p.x, p.y, p.scale * 0.105, now + w.phase, w.flash, w.hp / 3));
   }
   // quest marker beacon in the world: a pillar of gold light
   if (st.marker && st.started) {
@@ -497,16 +520,79 @@ function draw() {
     }
   }
 
-  // the hero, large in the lower third
-  const heroScale = (H / 720) * 1.18;
+  // foreground depth framing: near pine silhouettes and drifting rock
+  // shards sweep past the frame edges, so the vale reads as a place you
+  // fly THROUGH, not a backdrop. Deterministic from heading + time.
+  {
+    const u = H / 720;
+    ctx.save();
+    for (let i = 0; i < 7; i++) {
+      const span = W + 520;
+      const fx = (((i * 389 - cam.angle * 640 - now * (46 + i * 9)) % span) + span) % span - 260;
+      const side = i % 2 ? 1 : -1;
+      const fy = H * (0.9 + (i % 3) * 0.05);
+      ctx.globalAlpha = 0.5 + (i % 3) * 0.16;
+      S.drawPine(ctx, side > 0 ? fx : W - fx, fy, (2.6 + (i % 3) * 0.9) * u, side * 0.06);
+    }
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < 6; i++) {
+      const span = W + 420;
+      const fx = (((i * 457 - cam.angle * 520 - now * (30 + i * 7)) % span) + span) % span - 210;
+      const fy = H * (0.16 + (i % 4) * 0.13) + Math.sin(now * 0.9 + i * 2.2) * 9 * u;
+      const fs = (15 + (i % 3) * 10) * u;
+      ctx.fillStyle = 'rgba(52,36,84,0.45)';
+      ctx.beginPath();
+      ctx.moveTo(fx - fs, fy); ctx.lineTo(fx - fs * 0.2, fy - fs * 0.55);
+      ctx.lineTo(fx + fs * 0.8, fy - fs * 0.2); ctx.lineTo(fx + fs * 0.25, fy + fs * 0.9);
+      ctx.lineTo(fx - fs * 0.35, fy + fs * 0.45); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,180,110,0.5)';
+      ctx.beginPath();
+      ctx.moveTo(fx - fs, fy); ctx.lineTo(fx - fs * 0.2, fy - fs * 0.55);
+      ctx.lineTo(fx + fs * 0.8, fy - fs * 0.2); ctx.lineTo(fx, fy); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // boost trail: twin ribbons of storm light streaming off the glider
+  if (st.boost && st.started) {
+    const u = H / 720;
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (const [off, color, width] of [[-118, 'rgba(110,225,255,0.75)', 9], [118, 'rgba(255,190,90,0.75)', 9], [-64, 'rgba(255,255,255,0.85)', 4], [64, 'rgba(255,255,255,0.85)', 4]]) {
+      ctx.strokeStyle = color; ctx.lineWidth = width * u;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 + off * u, H * 0.79);
+      ctx.quadraticCurveTo(
+        W / 2 + off * 1.7 * u, H * 0.9,
+        W / 2 + off * 2.5 * u + Math.sin(now * 9 + off) * 16 * u, H * 1.04);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // the hero, large in the lower third; a barrel roll spins the whole rig
+  const heroScale = (H / 720) * 1.62;
   const bobY = Math.sin(now * 2.1) * 5 * (H / 720);
-  S.drawRanger(ctx, W / 2, H * 0.74 + bobY, heroScale, st.bank, st.flap, now, st.boost);
+  ctx.save();
+  ctx.translate(W / 2, H * 0.76 + bobY);
+  if (st.roll > 0) ctx.rotate((1 - st.roll) * Math.PI * 2);
+  S.drawRanger(ctx, 0, 0, heroScale, st.bank, st.flap, now, st.boost);
+  ctx.restore();
   // soft shadow blob far below on the ground
   const ground = groundAt(world, st.x, st.y);
   const sh = project(cam, st.x + Math.cos(st.angle) * 9, st.y + Math.sin(st.angle) * 9, ground, W, H);
   if (sh && st.h - ground < 90) {
     ctx.fillStyle = `rgba(24,16,44,${Math.max(0, 0.34 - (st.h - ground) * 0.003)})`;
     ctx.beginPath(); ctx.ellipse(sh.x, sh.y, 46 * (H / 720), 13 * (H / 720), 0, 0, 7); ctx.fill();
+  }
+
+  // cinematic grade: warm center, deep violet edges
+  {
+    const g = ctx.createRadialGradient(W / 2, H * 0.46, H * 0.34, W / 2, H * 0.52, H * 0.92);
+    g.addColorStop(0, 'rgba(255,190,110,0.05)');
+    g.addColorStop(0.72, 'rgba(30,14,60,0)');
+    g.addColorStop(1, 'rgba(22,10,48,0.34)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 
   if (st.started) drawHUD(ctx, W, H, st, minimap, now);

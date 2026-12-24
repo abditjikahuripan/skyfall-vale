@@ -77,8 +77,30 @@ export function drawSky(ctx, W, H, cam, dayT, t) {
     ctx.beginPath(); ctx.arc(sx, sy, H * 0.05, 0, 7); ctx.fill();
   }
 
-  // parallax cloud banks, two layers, warm-lit undersides
-  for (const [layer, alpha, speed, base] of [[0, 0.34, 9, 0.07], [1, 0.55, 20, 0.15]]) {
+  // god rays fanning from the low sun across the vale
+  {
+    const gx = W * 0.72, gy = horizon - H * 0.04;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 6; i++) {
+      const a = -2.75 + i * 0.34 + Math.sin(t * 0.22 + i) * 0.03;
+      const len = H * 1.15, spread = 0.055 + (i % 3) * 0.03;
+      const g = ctx.createLinearGradient(gx, gy, gx + Math.cos(a) * len, gy + Math.sin(a) * len);
+      g.addColorStop(0, 'rgba(255,214,150,0.20)');
+      g.addColorStop(1, 'rgba(255,214,150,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx + Math.cos(a - spread) * len, gy + Math.sin(a - spread) * len);
+      ctx.lineTo(gx + Math.cos(a + spread) * len, gy + Math.sin(a + spread) * len);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // parallax cloud banks, two layers, warm-lit undersides; kept sheer so
+  // the sky whale and wyverns read through them, never behind a wall
+  for (const [layer, alpha, speed, base] of [[0, 0.22, 9, 0.07], [1, 0.34, 20, 0.15]]) {
     for (let i = 0; i < 7; i++) {
       const span = W + 560;
       let cx = ((i * 431 + layer * 197 - cam.angle * speed * 22 - t * (2 + layer * 2)) % span + span) % span - 280;

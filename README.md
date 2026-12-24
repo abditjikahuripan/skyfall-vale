@@ -4,7 +4,9 @@
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/abditjikahuripan/skyfall-vale/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 [![reward](https://make.fun/badge/best-open-world-game-20261224-0000/abditjikahuripan/skyfall-vale/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 
-**SKYFALL VALE** — an open-world glider adventure. You are the red-cloaked
+**SKYFALL VALE** — dive through dawn rings, out-roll ember wyverns, and
+ride beside a mountain-sized sky whale to reopen the Gate of Dawn.
+You are the red-cloaked
 ranger of Emberfall, riding a storm glider over a voxel vale at sunset:
 a winding river, pine forests and autumn oaks, three villages with smoking
 chimneys, floating isles pouring waterfalls into cloud, wyverns over
@@ -31,14 +33,16 @@ Gate of Dawn.
 
 1. **Awaken** — fly through five dawn rings above Emberfall.
 2. **Shard Hunt** — gather eight Sky Shards hidden at landmarks across the vale.
-3. **Wyvern Trouble** — drive off three wyverns (light bolts, hit flash,
-   health bars) over Willowmere.
+3. **Wyvern Trouble** — drive off three ember-breathing wyverns (light
+   bolts, hit flash, a named boss bar) over Willowmere.
 4. **The Sky Whale** — fly beside the great whale and take the Heart Shard
    from its back.
 5. **Gate of Dawn** — carry the shards to Aurelith and open the gate.
 
 Along the way: 30 hidden fallen stars, villagers who heal and gossip
-(**E** to talk), XP and levels, health/stamina, boost with speed lines,
+(**E** to talk), XP and levels, health/stamina, storm boost with twin
+light trails, an invulnerable barrel roll (**R**), foreground pines and
+rock shards sweeping past the frame, god rays over the river,
 procedural WebAudio (sunset pad, wind that follows your speed, chimes and
 fanfares), and a slow sunset-to-dusk cycle as village windows light up.
 
@@ -51,6 +55,7 @@ fanfares), and a slow sunset-to-dusk cycle as village windows light up.
 | SHIFT | boost (stamina) |
 | SPACE | flap for lift |
 | F or click | light bolt |
+| R | barrel roll (brief invulnerability) |
 | E | talk / collect |
 | M | map · H help · P pause |
 

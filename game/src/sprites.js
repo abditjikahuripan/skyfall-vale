@@ -50,6 +50,21 @@ export function drawRanger(ctx, x, y, s, bank, flap, t, boost) {
   poly(ctx, [[-15, -14], [15, -14], [24 + billow, 34], [9, 58 + billow], [-3, 46], [-16, 60 - billow], [-25 - billow, 30]], '#c62f3b');
   poly(ctx, [[-15, -14], [2, -16], [4, 44], [-8, 56 - billow], [-20 - billow, 26]], '#e04452');
   poly(ctx, [[-15, -14], [15, -14], [17, 2], [-17, 2]], '#8e1f2a');
+  // gold cloak trim + a fallen-star clasp, the ranger's mark
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-24 - billow, 31); ctx.lineTo(-15, 58 - billow); ctx.lineTo(-3, 45);
+  ctx.lineTo(9, 57 + billow); ctx.lineTo(23 + billow, 33);
+  ctx.stroke();
+  glow(ctx, 0, -8, 20, 'rgba(255,209,102,0.8)');
+  ctx.fillStyle = '#ffd166';
+  ctx.save(); ctx.translate(0, -8); ctx.rotate(t * 1.2);
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2, r = i % 2 ? 3.4 : 8;
+    i ? ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.closePath(); ctx.fill(); ctx.restore();
   // body, hood, head, scarf
   ctx.fillStyle = '#3b2b4f';
   ctx.beginPath(); ctx.ellipse(0, -12, 13, 17, 0, 0, 7); ctx.fill();
@@ -189,6 +204,21 @@ export function drawWyvern(ctx, x, y, s, t, flash, hpFrac) {
     glow(ctx, dir * 7, -47, 10, 'rgba(255,90,40,0.9)');
     ctx.fillStyle = '#ffcf5e';
     ctx.beginPath(); ctx.arc(dir * 7, -47, 3, 0, 7); ctx.fill();
+  }
+  // ember breath: a pulsing cone of fire from the open jaw
+  {
+    const breath = 0.72 + Math.sin(t * 11) * 0.28;
+    const bg = ctx.createLinearGradient(0, -28, 0, 58);
+    bg.addColorStop(0, `rgba(255,220,140,${0.85 * breath})`);
+    bg.addColorStop(0.45, `rgba(255,130,50,${0.55 * breath})`);
+    bg.addColorStop(1, 'rgba(255,80,40,0)');
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.moveTo(-7, -28); ctx.lineTo(7, -28);
+    ctx.quadraticCurveTo(20 * breath, 22, 4, 62 * breath);
+    ctx.quadraticCurveTo(-16 * breath, 24, -7, -28);
+    ctx.fill();
+    glow(ctx, 0, -26, 30 * breath, 'rgba(255,160,60,0.65)');
   }
   // claws
   ctx.strokeStyle = '#43253c'; ctx.lineWidth = 4.4; ctx.lineCap = 'round';

@@ -173,13 +173,13 @@ export function drawHUD(ctx, W, H, st, minimap, t) {
   // --- left: quest tracker
   if (st.quest) {
     const qy = 128 * u;
-    panel(ctx, 16 * u, qy, 300 * u, 84 * u, 12 * u);
+    panel(ctx, 16 * u, qy, 348 * u, 84 * u, 12 * u);
     ctx.fillStyle = '#ffd166'; ctx.font = `800 ${13 * u}px ${FONT}`;
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.fillText('◆ QUEST', 32 * u, qy + 24 * u);
     ctx.fillStyle = '#fff7e6'; ctx.font = `800 ${20 * u}px ${FONT}`;
     ctx.fillText(st.quest.title, 32 * u, qy + 50 * u);
-    ctx.fillStyle = 'rgba(255,247,230,0.88)'; ctx.font = `600 ${15.5 * u}px ${FONT}`;
+    ctx.fillStyle = 'rgba(255,247,230,0.88)'; ctx.font = `600 ${15 * u}px ${FONT}`;
     ctx.fillText(st.quest.objective, 32 * u, qy + 73 * u);
   }
 
@@ -194,7 +194,27 @@ export function drawHUD(ctx, W, H, st, minimap, t) {
   // --- bottom-left: controls hint
   ctx.fillStyle = 'rgba(255,247,230,0.85)';
   ctx.font = `600 ${14.5 * u}px ${FONT}`; ctx.textAlign = 'left';
-  ctx.fillText('WASD fly · SHIFT boost · SPACE flap · F bolt · E talk/collect · M map · H help', 18 * u, H - 22 * u);
+  ctx.fillText('WASD fly · SHIFT boost · R barrel roll · F bolt · E talk · M map · H help', 18 * u, H - 22 * u);
+
+  // --- boss bar: the nearest ember wyvern, named and metered
+  if (st.boss) {
+    const bw = 400 * u, bx = W / 2 - bw / 2, by = 68 * u;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffb84d'; ctx.font = `900 ${16 * u}px ${FONT}`;
+    ctx.shadowColor = 'rgba(20,8,40,0.9)'; ctx.shadowBlur = 8 * u;
+    ctx.fillText(`◆ ${st.boss.name} ◆`, W / 2, by - 8 * u);
+    ctx.shadowBlur = 0;
+    panel(ctx, bx, by, bw, 17 * u, 8 * u);
+    const fw = Math.max(0, Math.min(1, st.boss.frac)) * (bw - 6 * u);
+    if (fw > 3) {
+      const bg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      bg.addColorStop(0, '#ff8a5e'); bg.addColorStop(1, '#e04452');
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.roundRect(bx + 3 * u, by + 3 * u, fw, 11 * u, 5 * u); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath(); ctx.roundRect(bx + 3 * u, by + 3 * u, fw, 5 * u, 3 * u); ctx.fill();
+    }
+  }
 
   // --- center prompt + toast + banner
   if (st.prompt) {
@@ -212,15 +232,22 @@ export function drawHUD(ctx, W, H, st, minimap, t) {
     ctx.fillText(st.toast.text, W / 2, H - 154 * u);
   }
   if (st.banner && t < st.banner.until) {
+    // poster banner: outlined display type that survives a 160px thumbnail
     const a = Math.min(1, (st.banner.until - t) / 0.8);
     ctx.globalAlpha = a;
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffd166'; ctx.font = `800 ${17 * u}px ${FONT}`;
-    ctx.shadowColor = 'rgba(20,8,40,0.85)'; ctx.shadowBlur = 10 * u;
-    ctx.fillText(st.banner.kicker, W / 2, H * 0.23);
-    ctx.fillStyle = '#fff7e6'; ctx.font = `900 ${44 * u}px ${FONT}`;
-    ctx.shadowColor = 'rgba(20,8,40,0.8)'; ctx.shadowBlur = 14 * u;
-    ctx.fillText(st.banner.title, W / 2, H * 0.23 + 48 * u);
+    ctx.fillStyle = '#ffd166'; ctx.font = `800 ${18 * u}px ${FONT}`;
+    ctx.shadowColor = 'rgba(20,8,40,0.9)'; ctx.shadowBlur = 10 * u;
+    ctx.fillText(st.banner.kicker, W / 2, H * 0.155);
+    ctx.font = `900 ${62 * u}px ${FONT}`;
+    ctx.lineWidth = 9 * u; ctx.strokeStyle = 'rgba(38,16,72,0.92)';
+    ctx.lineJoin = 'round';
+    ctx.strokeText(st.banner.title, W / 2, H * 0.155 + 62 * u);
+    const tg = ctx.createLinearGradient(0, H * 0.155, 0, H * 0.155 + 66 * u);
+    tg.addColorStop(0, '#fffdf4'); tg.addColorStop(0.62, '#ffe9b0'); tg.addColorStop(1, '#ffb84d');
+    ctx.fillStyle = tg;
+    ctx.shadowColor = 'rgba(20,8,40,0.8)'; ctx.shadowBlur = 16 * u;
+    ctx.fillText(st.banner.title, W / 2, H * 0.155 + 62 * u);
     ctx.shadowBlur = 0; ctx.globalAlpha = 1;
   }
   // damage vignette
@@ -297,7 +324,8 @@ export function drawHelp(ctx, W, H) {
     '',
     'W / S or ↑ ↓ — climb and dive      A / D or ← → — bank and turn',
     'SHIFT — boost (stamina)            SPACE — flap for lift',
-    'F or CLICK — light bolt            E — talk / collect',
+    'F or CLICK — light bolt            R — barrel roll (invulnerable)',
+    'E — talk / collect in villages',
     'Drag mouse — steer                 M — map    H — help    P — pause',
     '',
     'Quest chain: Awaken → Shard Hunt → Wyvern Trouble',
