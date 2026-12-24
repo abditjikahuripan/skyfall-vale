@@ -1,4 +1,10 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
+// SKYFALL VALE — entrypoint. The game in game/ is an open-world glider adventure:
+// a red-cloaked ranger crosses a seeded voxel vale (river, villages, floating
+// isles, a sky whale, wyverns, the crystal city of Aurelith) on a five-quest
+// chain, rendered by a Comanche-style voxel-column engine with a minimap whose
+// gold route always points at the next objective. This program hands the game
+// and its four screenshots in and writes the dossier the judge reads.
+// (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
 // screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
