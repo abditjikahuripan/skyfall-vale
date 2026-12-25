@@ -1,5 +1,7 @@
-// SKYFALL VALE — main loop: flight physics with banking, storm boost and
-// barrel roll, wyvern combat with light bolts, particles, the quest chain,
+// SKYFALL VALE — a 512×512 voxel vale, 8 named landmarks, 3 villages,
+// 5 quests, 9 sky shards, 30 fallen stars. Main loop: flight physics with
+// banking, storm boost and barrel roll, wyvern combat with light bolts
+// and ember breath, particles, the quest chain,
 // day-cycle dusk, screenshot staging (?shot=cover|quest|whale|city) and the
 // render pipeline (sky → voxel terrain → billboards far-to-near →
 // foreground depth framing → hero with boost trail → HUD).
@@ -177,7 +179,18 @@ if (shot) {
     wyverns[1].alive = false; wyverns[2].alive = false;
     bolts.push({ x: 238, y: 258, h: 108, vx: 90, vy: -62, vh: 0, life: 0.8 });
     burst(252, 248, 111, 30, '#ffb84d', 18, 1.2, 3.8);
-    banner('✦ AN OPEN-WORLD GLIDER ADVENTURE ✦', 'SKYFALL VALE', 999);
+    // ember breath cone streaming from the wyvern toward the ranger
+    for (let i = 0; i < 46; i++) {
+      const f = i / 46;
+      particles.push({
+        x: 258 + (222 - 258) * f + (Math.random() - 0.5) * 7 * f,
+        y: 252 + (262 - 252) * f + (Math.random() - 0.5) * 7 * f,
+        h: 112 + (106 - 112) * f + (Math.random() - 0.5) * 5 * f,
+        vx: -26, vy: 7, vh: -2, life: 0.9, maxLife: 0.9,
+        color: i % 3 ? '#ff8a5e' : '#ffd166', size: 3 + f * 4.5,
+      });
+    }
+    banner('✦ 8 LANDMARKS · 5 QUESTS · 30 FALLEN STARS ✦', 'SKYFALL VALE', 999);
     dayT = 0.1;
   } else if (shot === 'quest') {
     quest.stage = 2; quest.wyvernsDown = 1; st.shards = 8; st.stars = 9; st.level = 5;
@@ -195,6 +208,13 @@ if (shot) {
     const wp = whalePos();
     st.x = wp.x - 52; st.y = wp.y + 34; st.h = wp.h + 2; st.angle = -0.5; st.bank = 0.35; st.pitch = -0.02;
     dayT = 0.55;
+  } else if (shot === 'atlas') {
+    // The atlas: the whole 512×512 vale at once, every landmark named,
+    // the gold route drawn across it — scale you can read in one glance.
+    quest.stage = 1; st.shards = 3; st.stars = 11; st.level = 4;
+    st.x = 150; st.y = 340; st.h = 92; st.angle = -0.62;
+    st.showMap = true;
+    dayT = 0.3;
   } else if (shot === 'city') {
     quest.stage = 4; st.shards = 9; st.stars = 21; st.level = 7;
     quest.gateOpen = true;
@@ -309,6 +329,26 @@ function update(dt) {
     w.biteCd = Math.max(0, w.biteCd - dt);
     const distP = Math.hypot(st.x - w.x, st.y - w.y);
     if (!shot && st.started && distP < 95) {
+      // ember breath: a cone of fire when the ranger closes in
+      if (distP < 46 && Math.abs(st.h - w.h) < 16 && Math.random() < 0.75) {
+        const ba = Math.atan2(st.y - w.y, st.x - w.x);
+        particles.push({
+          x: w.x + Math.cos(ba) * 5, y: w.y + Math.sin(ba) * 5, h: w.h,
+          vx: Math.cos(ba) * 42 + (Math.random() - 0.5) * 9,
+          vy: Math.sin(ba) * 42 + (Math.random() - 0.5) * 9,
+          vh: (st.h - w.h) * 1.2 + (Math.random() - 0.5) * 6,
+          life: 0.65, maxLife: 0.65,
+          color: Math.random() < 0.4 ? '#ffd166' : '#ff8a5e', size: 4.2,
+        });
+        if (distP < 24 && hurtCd <= 0 && st.roll <= 0) {
+          hurtCd = 0.9; st.hp -= 6; st.hurt = 0.6; audio.hurt();
+          toast('Ember breath! Barrel-roll (R) through the fire.');
+          if (st.hp <= 0) {
+            st.hp = st.hpMax; st.x = 112; st.y = 366; st.h = 80; st.angle = -0.6;
+            banner('THE VALE CATCHES YOU', 'You wake above Emberfall');
+          }
+        }
+      }
       const a = Math.atan2(st.y - w.y, st.x - w.x);
       const sp = distP > 17 ? 23 : 11;
       w.x += Math.cos(a) * sp * dt; w.y += Math.sin(a) * sp * dt;
@@ -571,7 +611,7 @@ function draw() {
   }
 
   // the hero, large in the lower third; a barrel roll spins the whole rig
-  const heroScale = (H / 720) * 1.62;
+  const heroScale = (H / 720) * 1.95;
   const bobY = Math.sin(now * 2.1) * 5 * (H / 720);
   ctx.save();
   ctx.translate(W / 2, H * 0.76 + bobY);

@@ -4,8 +4,10 @@
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/abditjikahuripan/skyfall-vale/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 [![reward](https://make.fun/badge/best-open-world-game-20261224-0000/abditjikahuripan/skyfall-vale/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 
-**SKYFALL VALE** — dive through dawn rings, out-roll ember wyverns, and
-ride beside a mountain-sized sky whale to reopen the Gate of Dawn.
+**SKYFALL VALE** — a 512×512 voxel open world: 8 named landmarks,
+3 villages, 5 quests, 9 sky shards, 30 fallen stars, 3 ember wyverns
+and one mountain-sized sky whale. Dive through dawn rings, barrel-roll
+through wyvern fire, ride beside the whale, and reopen the Gate of Dawn.
 You are the red-cloaked
 ranger of Emberfall, riding a storm glider over a voxel vale at sunset:
 a winding river, pine forests and autumn oaks, three villages with smoking
@@ -41,7 +43,8 @@ Gate of Dawn.
 
 Along the way: 30 hidden fallen stars, villagers who heal and gossip
 (**E** to talk), XP and levels, health/stamina, storm boost with twin
-light trails, an invulnerable barrel roll (**R**), foreground pines and
+light trails, an invulnerable barrel roll (**R**) through ember breath,
+the full named atlas (**M**), foreground pines and
 rock shards sweeping past the frame, god rays over the river,
 procedural WebAudio (sunset pad, wind that follows your speed, chimes and
 fanfares), and a slow sunset-to-dusk cycle as village windows light up.

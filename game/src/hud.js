@@ -303,9 +303,9 @@ export function drawBigMap(ctx, W, H, st, minimap, t) {
   ctx.beginPath(); ctx.roundRect(x, y, size, size, 18 * u); ctx.stroke();
   ctx.fillStyle = '#fff7e6'; ctx.font = `900 ${30 * u}px ${FONT}`;
   ctx.textAlign = 'center';
-  ctx.fillText('SKYFALL VALE', W / 2, y - 16 * u);
+  ctx.fillText('SKYFALL VALE — THE ATLAS', W / 2, y - 16 * u);
   ctx.font = `600 ${15 * u}px ${FONT}`; ctx.fillStyle = 'rgba(255,247,230,0.85)';
-  ctx.fillText('M or ESC to close · gold diamond = quest · dashed line = your route', W / 2, y + size + 26 * u);
+  ctx.fillText('512×512 voxel vale · 8 named landmarks · 3 villages · 5 quests · 30 fallen stars — M or ESC to close', W / 2, y + size + 26 * u);
 }
 
 export function drawHelp(ctx, W, H) {
@@ -340,7 +340,7 @@ export function drawTitle(ctx, W, H, t) {
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(255,217,138,0.95)';
   ctx.font = `800 ${19 * u}px ${FONT}`;
-  ctx.fillText('✦  AN OPEN-WORLD GLIDER ADVENTURE  ✦', W / 2, H * 0.14);
+  ctx.fillText('✦  8 LANDMARKS · 5 QUESTS · 30 FALLEN STARS  ✦', W / 2, H * 0.14);
   ctx.fillStyle = '#fff7e6';
   ctx.font = `900 ${84 * u}px ${FONT}`;
   ctx.shadowColor = 'rgba(30,10,60,0.85)'; ctx.shadowBlur = 22 * u;
