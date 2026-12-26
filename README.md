@@ -17,6 +17,10 @@ crystal city of Aurelith, whose beam of light marks the Gate of Dawn.
 
 ![Cover: diving toward the dawn ring, wyvern closing in, crystal city ahead](screenshots/1-cover.jpg)
 
+Final-round polish (v4): the cover is the clean peak-action dive — hero,
+sky whale, ember wyverns and the crystal city in one frame, no poster
+text over the action — and the fourth screenshot is Aurelith itself.
+
 ## The world and the route
 
 The vale is a seeded 512×512 heightmap (value-noise hills, a mountain

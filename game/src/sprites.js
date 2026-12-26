@@ -175,8 +175,11 @@ export function drawWyvern(ctx, x, y, s, t, flash, hpFrac) {
   if (flash > 0) glow(ctx, 0, 0, 110, 'rgba(255,120,80,0.75)');
   for (const dir of [-1, 1]) {
     poly(ctx, [[0, -4], [dir * 92, -44 - flap], [dir * 108, -16 - flap], [dir * 70, 2 - flap * 0.4],
-      [dir * 84, 22], [dir * 40, 14], [0, 12]], flash > 0 ? '#ff9a7a' : '#6e3a5e');
-    poly(ctx, [[0, -2], [dir * 76, -34 - flap], [dir * 60, 4], [dir * 30, 10]], flash > 0 ? '#ffc4a8' : '#8c4f78');
+      [dir * 84, 22], [dir * 40, 14], [0, 12]], flash > 0 ? '#ff9a7a' : '#93386b');
+    poly(ctx, [[0, -2], [dir * 76, -34 - flap], [dir * 60, 4], [dir * 30, 10]], flash > 0 ? '#ffc4a8' : '#c65a7d');
+    // ember rim light along the wing's leading edge (sunset catch-light)
+    ctx.strokeStyle = 'rgba(255,170,90,0.9)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(dir * 92, -44 - flap); ctx.stroke();
     ctx.strokeStyle = '#43253c'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(dir * 96, -40 - flap); ctx.stroke();
     poly(ctx, [[dir * 92, -44 - flap], [dir * 104, -58 - flap], [dir * 108, -16 - flap]], '#43253c');

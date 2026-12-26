@@ -175,8 +175,9 @@ if (shot) {
     quest.rings[3] = { x: 288, y: 214, h: 96, done: false };
     quest.rings[4] = { x: 324, y: 190, h: 102, done: false };
     whalePhase = 4.92;
-    wyverns[0] = { x: 258, y: 252, h: 112, hp: 3, flash: 0, phase: 1, alive: true, biteCd: 0 };
-    wyverns[1].alive = false; wyverns[2].alive = false;
+    wyverns[0] = { x: 250, y: 246, h: 110, hp: 3, flash: 0, phase: 1, alive: true, biteCd: 0 };
+    wyverns[1] = { x: 300, y: 200, h: 118, hp: 3, flash: 0, phase: 3, alive: true, biteCd: 0 };
+    wyverns[2].alive = false;
     bolts.push({ x: 238, y: 258, h: 108, vx: 90, vy: -62, vh: 0, life: 0.8 });
     burst(252, 248, 111, 30, '#ffb84d', 18, 1.2, 3.8);
     // ember breath cone streaming from the wyvern toward the ranger
@@ -190,8 +191,10 @@ if (shot) {
         color: i % 3 ? '#ff8a5e' : '#ffd166', size: 3 + f * 4.5,
       });
     }
-    banner('✦ 8 LANDMARKS · 5 QUESTS · 30 FALLEN STARS ✦', 'SKYFALL VALE', 999);
-    dayT = 0.1;
+    // v4: no poster banner over the action — round 3 showed the cluttered
+    // title/rings centre read worse than v1's clean dive. The scene itself
+    // is the cover: hero, whale, wyvern fire, crystal city, dawn rings.
+    dayT = 0.16;
   } else if (shot === 'quest') {
     quest.stage = 2; quest.wyvernsDown = 1; st.shards = 8; st.stars = 9; st.level = 5;
     st.x = 222; st.y = 336; st.h = 84; st.angle = -0.72; st.bank = -0.4; st.pitch = -0.02;
